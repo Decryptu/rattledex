@@ -13,12 +13,12 @@ A port of [zigdex](https://github.com/Decryptu/zigdex) and [goosedex](https://gi
 
 ## Features
 
-- 🎲 Random Pokemon with 1/128 shiny chance
-- ✨ Shiny variant support
-- 🚀 Sprites embedded in binary (works offline)
-- 📦 Single static executable: no libc, no dynamic loader
-- 🔒 Proved memory safe by the compiler, which refuses to build it otherwise
-- ⚡ Optimized for shell startup scripts
+- Random Pokemon with 1/128 shiny chance
+- Shiny variant support
+- Sprites embedded in binary (works offline)
+- Single static executable: no libc, no dynamic loader
+- Proved memory safe by the compiler, which refuses to build it otherwise
+- Optimized for shell startup scripts
 
 ## Rattle vs Zig vs Goose
 
