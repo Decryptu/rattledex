@@ -1,0 +1,4 @@
+-- The goals the compiler leaves, such as getrandom's non-empty buffer, go to the standard tactic.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Runs once per build of the assets, so it skips proofs (and with them its dependencies'),
+# and the verified encoder still produces each stream.
+rattle_binary(
+    name = "generate",
+    proved = False,
+    deps = [
+        "@rattle//examples/zlib/deflate",
+        "@rattle//library/std",
+    ],
+)

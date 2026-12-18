@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+DEPS = [
+    "@rattle//library/std",
+]
+
+# A dev build, quick to make.
+rattle_binary(
+    name = "rattledex",
+    deps = DEPS,
+)
+
+# The release: proved like the dev build, then optimized at O3 as one program.
+rattle_binary(
+    name = "rattledex.o3",
+    o3 = True,
+    whole_program = True,
+    deps = DEPS,
+)

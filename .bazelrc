@@ -1,0 +1,3 @@
+build --keep_going
+# Local overrides, such as another path to Rattle's checkout.
+try-import %workspace%/user.bazelrc

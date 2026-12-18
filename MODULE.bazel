@@ -1,0 +1,11 @@
+"""rattledex: Pokemon sprites in your terminal, written in Rattle."""
+
+module(name = "rattledex")
+
+# Rattle has no registry yet, and its rules run the compiler that its bootstrap leaves in
+# build/rattle, so they come from a checkout beside this one. RATTLE in the Makefile overrides it.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)
