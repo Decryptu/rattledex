@@ -7,7 +7,7 @@
 
 A fast, lightweight Pokemon sprite viewer for your terminal written in [Rattle](https://github.com/anthropics/rattle).
 
-A port of [zigdex](https://github.com/Decryptu/zigdex) and [goosedex](https://github.com/Decryptu/goosedex) to compare the languages on the same program: same assets, same sprite format, byte-for-byte the same output. Rattle is Anthropic's Rust-like, verified language, so rattledex is also a proved program: the build fails unless the compiler can show it has no undefined behavior.
+A port of [zigdex](https://github.com/Decryptu/zigdex), [goosedex](https://github.com/Decryptu/goosedex) and [blooddex](https://github.com/Decryptu/blooddex) to compare the languages on the same program: same assets, same sprite format, byte-for-byte the same output. Rattle is Anthropic's Rust-like, verified language, so rattledex is also a proved program: the build fails unless the compiler can show it has no undefined behavior.
 
 </div>
 
@@ -36,6 +36,21 @@ Same machine, same assets, byte-for-byte the same output (all 1472 sprites, regu
 Hetzner CCX43 (AMD EPYC Milan, dedicated vCPUs), Ubuntu 26.04, Linux 7.0. zigdex built with Zig 0.17.1 `ReleaseFast`, goosedex with its Makefile (GCC 15.2, `-O2 -static`). On this machine an empty static program already takes about 0.16 ms to start and exit, so most of every column is the kernel's.
 
 rattledex is within 35 µs of zigdex and 2.2 times faster than goosedex, at the same memory as zigdex and well under goosedex's binary size. Of the gap with zigdex, about 15 µs is the Rattle runtime's own start (four system calls that size the stack and set up signals), and the rest is six more page faults and bounds checks. Run `./bench.sh` to measure your own machine; `ARGS="pikachu" ./bench.sh` picks the command.
+
+### And Blood, on macOS
+
+[blooddex](https://github.com/Decryptu/blooddex) ports the same program to Blood (`anomalyco/blood`). Measured on macOS 27, Apple Silicon (`hyperfine -N`, 3,000 runs of `random`, 2,000 runs for the rest):
+
+| | blooddex | zigdex | goosedex |
+|:---|---:|---:|---:|
+| `random` | 1.29 ms | **1.17 ms** | 1.23 ms |
+| `pikachu` | 1.22 ms | **1.15 ms** | 1.38 ms |
+| `charizard-mega-x --shiny` | 1.44 ms | **1.11 ms** | 1.21 ms |
+| `1 25 150` | 1.23 ms | **1.18 ms** | 1.31 ms |
+| Peak memory | 1.61 MiB | **1.56 MiB** | **1.56 MiB** |
+| Binary size | 1.22 MB | 1.23 MB | **1.21 MB** |
+
+<sub>blooddex with Blood 0.0.19 (`--opt s --lto full`, zero heap allocations), zigdex with Zig 0.17.1 `-Doptimize=fast`, goosedex with its Makefile (`cc -O2`).</sub>
 
 ## Installation
 
