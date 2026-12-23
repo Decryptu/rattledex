@@ -5,7 +5,8 @@
 BAZEL ?= bazel
 OUT := out
 DATA := src/pokedex.rs
-ASSETS := assets/pokemon.json $(shell find assets/colorscripts -type f)
+# The directories are listed too: their times change when a sprite is added or removed.
+ASSETS := assets/pokemon.json $(shell find assets/colorscripts ! -name .DS_Store)
 SOURCES := $(filter-out $(DATA),$(wildcard src/*.rs)) BUILD.bazel MODULE.bazel $(wildcard proofs/*.antt)
 
 all: $(OUT)/rattledex

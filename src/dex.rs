@@ -32,10 +32,8 @@ pub fn find(query: &[u8]) -> Option<&'static Pokemon> {
     if query.len() > lower.len() {
         return None;
     }
-    for (i, &c) in query.iter().enumerate() {
-        lower[i] = c.to_ascii_lowercase();
-    }
-    let key = &lower[..query.len()];
+    let len = fold(&mut lower, query);
+    let key = &lower[..len];
     let (mut lo, mut hi) = (0, KEY_COUNT);
     while lo < hi {
         let mid = (lo + hi) / 2;
@@ -53,6 +51,28 @@ pub fn find(query: &[u8]) -> Option<&'static Pokemon> {
         return None;
     }
     Some(&POKEMON[index])
+}
+
+/// Spells a name the way the table does: lowercase, accented Latin letters included, with a
+/// straight apostrophe for the curly one that phones and word processors type. Gives its length,
+/// at most the query's.
+fn fold(out: &mut [u8; 64], query: &[u8]) -> usize {
+    let mut n = 0;
+    let mut i = 0;
+    while i < query.len() && n < out.len() {
+        let c = query[i];
+        if c == 0xe2 && i + 2 < query.len() && query[i + 1] == 0x80 && query[i + 2] == 0x99 {
+            out[n] = b'\'';
+            i += 3;
+        } else {
+            // After 0xc3, UTF-8 has À to Þ at 0x80 to 0x9e, 0x20 before their lowercase; 0x97 is ×.
+            let accented = i > 0 && query[i - 1] == 0xc3 && c >= 0x80 && c <= 0x9e && c != 0x97;
+            out[n] = if accented { c + 0x20 } else { c.to_ascii_lowercase() };
+            i += 1;
+        }
+        n += 1;
+    }
+    n
 }
 
 /// One in 128 is shiny, as in the games. The species takes the seed's other bits; the

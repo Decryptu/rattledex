@@ -77,7 +77,7 @@ If Rattle lives elsewhere, put `common --override_module=rattle=/path/to/rattle/
 ## Usage
 
 ```bash
-# Random Pokemon (1/128 chance for shiny)
+# Random Pokemon among the 1025 species, not their alternate forms (1/128 chance for shiny)
 rattledex random
 rattledex --random
 
@@ -103,8 +103,8 @@ rattledex random --hide-name
 Add to your `.zshrc` or `.bashrc`:
 
 ```bash
-# Show random Pokemon on terminal start
-rattledex --random --hide-name
+# Show random Pokemon on terminal start, but not in scripts, scp or sftp
+[[ $- == *i* ]] && rattledex --random --hide-name
 
 # Or with fastfetch
 alias fastfetch='rattledex --random --hide-name | command fastfetch --logo-type file-raw --logo -'
@@ -146,11 +146,11 @@ rattledex/
 
 ### Pokemon Lookup
 
-- Case-insensitive name matching (`pikachu`, `PIKACHU`, `"Charizard (Mega X)"`)
+- Case-insensitive name matching (`pikachu`, `FLABÉBÉ`, `"Charizard (Mega X)"`), with a straight or curly apostrophe (`"Farfetch'd"`)
 - Slug matching (`charizard-mega-x`)
 - Pokedex number (`25`, `150`)
 
-Names and slugs are resolved with a binary search over a table sorted at build time. Unknown names are reported on stderr and make `rattledex` exit with status 1.
+Names and slugs are resolved with a binary search over a table sorted at build time. Unknown names and options are reported on stderr and make `rattledex` exit with status 1.
 
 ### What Rattle proves
 

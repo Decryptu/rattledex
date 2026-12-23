@@ -23,6 +23,27 @@ fn main() -> u8 {
         a.add(arg);
     }
 
+    if !a.help && a.unknown {
+        let mut args = std::env::args();
+        args.next_bytes();
+        while let Some(option) = args.next_bytes() {
+            if cli::flag(option) == cli::Flag::Unknown {
+                let mut message = [0u8; 128];
+                let mut stderr = Out::new(STDERR, &mut message);
+                stderr.bytes(b"Unknown option '");
+                stderr.bytes(option);
+                stderr.bytes(b"'. Try 'rattledex --help'.\n");
+                stderr.flush();
+                break;
+            }
+        }
+        return 1;
+    }
+    if !a.help && a.random && a.name_count > 0 {
+        out::write_all(STDERR, b"'random' can't be combined with a Pokemon name.\n");
+        return 1;
+    }
+
     if a.help || (!a.random && a.name_count == 0) {
         out::write_all(STDOUT, cli::USAGE);
         return 0;
@@ -39,7 +60,7 @@ fn main() -> u8 {
             status = corrupt();
         }
         stdout.flush();
-        return status;
+        return if stdout.failed { 1 } else { status };
     }
 
     let mut args = std::env::args();
@@ -68,7 +89,7 @@ fn main() -> u8 {
         }
     }
     stdout.flush();
-    status
+    if stdout.failed { 1 } else { status }
 }
 
 fn corrupt() -> u8 {

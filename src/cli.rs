@@ -7,6 +7,7 @@ pub enum Flag {
     Random,
     Shiny,
     HideName,
+    Unknown,
 }
 
 #[derive(Default)]
@@ -16,6 +17,7 @@ pub struct Args {
     pub shiny: bool,
     pub hide_name: bool,
     pub name_count: usize,
+    pub unknown: bool,
 }
 
 pub fn flag(arg: &[u8]) -> Flag {
@@ -24,11 +26,18 @@ pub fn flag(arg: &[u8]) -> Flag {
         b"-r" | b"--random" | b"random" => Flag::Random,
         b"-s" | b"--shiny" => Flag::Shiny,
         b"--hide-name" => Flag::HideName,
-        _ => Flag::Name,
+        // No name starts with a dash, so this is a mistyped option.
+        _ => {
+            if !arg.is_empty() && arg[0] == b'-' {
+                Flag::Unknown
+            } else {
+                Flag::Name
+            }
+        }
     }
 }
 
-/// Every argument that is not a flag names a Pokemon.
+/// Every argument that is not a flag names a Pokemon; no name starts with a dash.
 pub fn is_name(arg: &[u8]) -> bool {
     flag(arg) == Flag::Name
 }
@@ -41,6 +50,7 @@ impl Args {
             Flag::Random => self.random = true,
             Flag::Shiny => self.shiny = true,
             Flag::HideName => self.hide_name = true,
+            Flag::Unknown => self.unknown = true,
         }
     }
 }

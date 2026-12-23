@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to create on the selected branch, e.g. v0.2.0
+        required: true
+      notes:
+        description: Release notes (Markdown)
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  RATTLE_BUILD: build-3237c1496
+  RATTLE_SHA256: 90d6f508b55c08c34d7ed2f948891975eb593b5cfc6d047a7a9200d4191fb03c
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Rattle's own bootstrap takes hours and 32 GiB of memory.
+      - name: Install Rattle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ..
+          gh release download "$RATTLE_BUILD" -R Decryptu/rattle-prebuilt -p rattle-bootstrapped.tar.zst
+          echo "$RATTLE_SHA256  rattle-bootstrapped.tar.zst" | sha256sum -c
+          tar --zstd -xf rattle-bootstrapped.tar.zst
+          rm rattle-bootstrapped.tar.zst
+
+      - name: Build and test
+        run: make test BAZEL=bazelisk
+
+      - name: Package
+        run: |
+          name=rattledex-$TAG-x86_64-linux
+          tar -czf $name.tar.gz -C out rattledex
+          (cd out && zip -q "$GITHUB_WORKSPACE/$name.zip" rattledex)
+          sha256sum *.tar.gz *.zip > checksums.txt
+          md5sum *.tar.gz *.zip > md5sums.txt
+          cat checksums.txt
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          assets=(*.tar.gz *.zip checksums.txt md5sums.txt)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Rattledex $TAG" --notes "$NOTES" "${assets[@]}"
+          else
+            # Checkout leaves the tag lightweight; its message is the notes.
+            git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+            gh release create "$TAG" --title "Rattledex $TAG" --notes-from-tag "${assets[@]}"
+          fi

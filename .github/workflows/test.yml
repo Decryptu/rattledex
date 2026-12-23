@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  RATTLE_BUILD: build-3237c1496
+  RATTLE_SHA256: 90d6f508b55c08c34d7ed2f948891975eb593b5cfc6d047a7a9200d4191fb03c
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Rattle's own bootstrap takes hours and 32 GiB of memory.
+      - name: Install Rattle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ..
+          gh release download "$RATTLE_BUILD" -R Decryptu/rattle-prebuilt -p rattle-bootstrapped.tar.zst
+          echo "$RATTLE_SHA256  rattle-bootstrapped.tar.zst" | sha256sum -c
+          tar --zstd -xf rattle-bootstrapped.tar.zst
+          rm rattle-bootstrapped.tar.zst
+
+      - name: Build and test
+        run: make test BAZEL=bazelisk

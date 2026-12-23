@@ -12,12 +12,14 @@ pub const ROOM: usize = 8 * 1024;
 pub struct Out<'a> {
     fd: u32,
     len: usize,
+    /// Set once a write fails, as on a full disk.
+    pub failed: bool,
     buf: &'a mut [u8],
 }
 
 impl<'a> Out<'a> {
     pub fn new(fd: u32, buf: &'a mut [u8]) -> Out<'a> {
-        Out { fd, len: 0, buf }
+        Out { fd, len: 0, failed: false, buf }
     }
 
     pub fn byte(&mut self, byte: u8) {
@@ -35,13 +37,15 @@ impl<'a> Out<'a> {
     }
 
     pub fn flush(&mut self) {
-        write_all(self.fd, &self.buf[..self.len]);
+        if !write_all(self.fd, &self.buf[..self.len]) {
+            self.failed = true;
+        }
         self.len = 0;
     }
 }
 
-/// A write may take only some of the bytes, or be interrupted by a signal.
-pub fn write_all(fd: u32, bytes: &[u8]) {
+/// A write may take only some of the bytes, or be interrupted by a signal. Gives false if it fails.
+pub fn write_all(fd: u32, bytes: &[u8]) -> bool {
     let mut rest = bytes;
     while !rest.is_empty() {
         let written = linux::write(fd, rest);
@@ -49,8 +53,9 @@ pub fn write_all(fd: u32, bytes: &[u8]) {
             continue; // EINTR
         }
         if written <= 0 {
-            return;
+            return false;
         }
         rest = &rest[written as usize..];
     }
+    true
 }
